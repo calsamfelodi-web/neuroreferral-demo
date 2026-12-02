@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NeuroReferral — referral kit demo</title>
+<style>
+:root{--bg:#F6F4EF;--card:#fff;--ink:#101820;--mut:#56606b;--line:#cfc9bb;--red:#B3202F;--redbg:#fbe9eb;--ok:#1F6F8B;--okbg:#e4f0f4;--btn:#101820;--btnt:#F6F4EF;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101820;--card:#1b2733;--ink:#f1eee6;--mut:#aab3be;--line:#34434f;--red:#f2a0a8;--redbg:#3a2226;--ok:#8cc7da;--okbg:#17303a;--btn:#f1eee6;--btnt:#101820;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101820;--card:#1b2733;--ink:#f1eee6;--mut:#aab3be;--line:#34434f;--red:#f2a0a8;--redbg:#3a2226;--ok:#8cc7da;--okbg:#17303a;--btn:#f1eee6;--btnt:#101820;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:17px;margin:16px 0 8px}
+.sub{color:var(--mut);margin:0 0 12px}
+.banner{border:2px solid var(--red);background:var(--redbg);border-radius:10px;padding:10px 14px;margin:10px 0 14px;font-size:14px}
+.cols{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+@media (max-width:780px){.cols{grid-template-columns:1fr}}
+.phone{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px}
+.tag{display:inline-block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:2px}
+.flags label{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.flags input{margin-top:4px;width:18px;height:18px}
+.res{margin-top:10px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);font-weight:600}
+.res.red{border-color:var(--red);background:var(--redbg)}
+.res.grey{background:var(--okbg);border-color:var(--ok)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px}
+.grid .full{grid-column:1/-1}
+input[type=text],input[type=time],select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 14px;background:var(--btn);color:var(--btnt);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.msg{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:var(--bg);border:1px dashed var(--ink);border-radius:10px;padding:10px;word-break:break-word;min-height:44px}
+.cnt{font-size:13px;color:var(--mut);margin-top:4px}
+.cnt.bad{color:var(--red);font-weight:700}
+.sheet{border:1px solid var(--ink);border-radius:6px;padding:10px;font-size:14px;background:var(--bg)}
+.sheet dt{color:var(--mut);float:left;clear:left;width:46%}
+.sheet dd{margin:0 0 3px 46%}
+.bub{background:var(--okbg);border:1px solid var(--ok);border-radius:14px 14px 14px 4px;padding:9px 12px;margin:6px 0;font-size:14px}
+.bub.me{background:var(--bg);border-color:var(--line);border-radius:14px 14px 4px 14px}
+.bub small{display:block;color:var(--mut)}
+.note{font-size:13px;color:var(--mut)}
+</style></head><body><div class="wrap">
+<h1>NeuroReferral: referral kit demo</h1>
+<p class="sub">Interactive mock-up of the paper card, summary and short message. English interface; the message and summary are in French, as staff would send them.</p>
+<div class="banner"><b>Concept demo.</b> Simulated case only: never enter real patient data. The red-flag list is illustrative and has not been validated by neurosurgeons or emergency physicians.</div>
+<div class="row" style="margin:0 0 12px"><button id="load">Load simulated case</button><button class="ghost" id="reset">Reset</button></div>
+<div class="cols">
+<div class="phone">
+<span class="tag">Sending facility · nurse or doctor on duty</span>
+<h2>1. Red-flag card</h2>
+<div class="flags" id="flags"></div>
+<div class="res grey" id="res">Tick the signs you see.</div>
+<h2>2. One-page referral summary</h2>
+<div class="grid">
+<label>Age<input type="text" id="age" inputmode="numeric" maxlength="3"></label>
+<label>Sex<select id="sex"><option value="">–</option><option value="H">Male</option><option value="F">Female</option></select></label>
+<label>Mechanism<select id="mech"><option value="">–</option><option value="Moto">Road crash: motorcycle</option><option value="AVP">Road crash: other</option><option value="Chute">Fall</option><option value="Agression">Assault</option><option value="Autre">Other</option></select></label>
+<label>Time of injury<input type="time" id="time"></label>
+<label>Consciousness<select id="avpu"><option value="">–</option><option value="Alerte">Alert</option><option value="Voix">Responds to voice</option><option value="Douleur">Responds to pain</option><option value="Non reactif">Unresponsive</option></select></label>
+<label>Pupils<select id="pup"><option value="">–</option><option value="egales">Equal, reactive</option><option value="inegales">Unequal</option><option value="fixes">Fixed</option></select></label>
+<label>Blood pressure<input type="text" id="bp" placeholder="120/80"></label>
+<label>Pulse<input type="text" id="hr" inputmode="numeric" maxlength="3"></label>
+<label>Vomiting (times)<input type="text" id="vom" inputmode="numeric" maxlength="2"></label>
+<label>Contact<input type="text" id="tel" placeholder="name + phone"></label>
+<label>From<input type="text" id="from"></label>
+<label>To<input type="text" id="to"></label>
+</div>
+<h2>3. Short message to the on-call contact</h2>
+<div class="msg" id="msg">…</div>
+<div class="cnt" id="cnt"></div>
+<label class="row" style="align-items:center;margin-top:8px"><input type="checkbox" id="call" style="width:18px;height:18px"> <span>Pre-alert call placed</span></label>
+<div class="row"><button id="send">Send message</button><button class="ghost" id="copy">Copy text</button></div>
+<h2>Printed summary (travels with the patient)</h2>
+<dl class="sheet" id="sheet"></dl>
+<div id="replies"></div>
+</div>
+<div class="phone">
+<span class="tag">Referral emergency department · on-call contact</span>
+<h2>Incoming</h2>
+<div id="inbox" class="note">No message yet.</div>
+<div class="row" id="rbtn" hidden>
+<button data-r="Recu. Preparez la salle de reanimation, envoyez maintenant.">Send now</button>
+<button class="ghost" data-r="Recu. Je vous rappelle dans 2 min.">Call back</button>
+<button class="ghost" data-r="Pas de place. Redirigez vers le centre alternatif.">No capacity</button>
+</div>
+<p class="note" style="margin-top:14px">The closed loop: the receiving team confirms, asks for a call, or says there is no capacity, so the sender does not travel blind.</p>
+</div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const FLAGS=["Lowered or falling level of consciousness","Unequal or non-reactive pupils","Repeated vomiting","Seizure after the injury","Weakness of an arm or leg, or trouble speaking","Blood or clear fluid from the ear or nose","Penetrating wound or depressed skull","Worsening headache or confusion"];
+const FR=["Conscience abaissee","Pupilles inegales","Vomissements repetes","Convulsion","Deficit moteur ou trouble de la parole","Ecoulement par l'oreille ou le nez","Plaie penetrante ou enfoncement","Cephalee croissante ou confusion"];
+$("flags").innerHTML=FLAGS.map((f,i)=>`<label><input type="checkbox" data-i="${i}"> <span>${f}</span></label>`).join("");
+const ids=["age","sex","mech","time","avpu","pup","bp","hr","vom","tel","from","to"];
+const ascii=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\x20-\x7E]/g,"");
+const flagsOn=()=>[...document.querySelectorAll("#flags input:checked")].map(e=>+e.dataset.i);
+const v=id=>$(id).value.trim();
+function build(){
+  const n=flagsOn().length;
+  const r=$("res");
+  if(n>0){r.className="res red";r.textContent="Red flag present: prepare the referral now. Do not delay it to fill in the form."}
+  else if(ids.some(i=>v(i))||$("flags").dataset.t){r.className="res grey";r.textContent="No red flag ticked. This does not mean the patient is safe: refer if in any doubt, and reassess."}
+  else{r.className="res grey";r.textContent="Tick the signs you see."}
+  const p=["NEURO-REF"];
+  if(v("age")||v("sex"))p.push((v("sex")||"")+(v("age")?v("age")+"a":""));
+  if(v("mech"))p.push(v("mech"));
+  if(v("time"))p.push(v("time"));
+  if(v("avpu"))p.push("Conscience:"+v("avpu"));
+  if(v("pup"))p.push("Pupilles:"+v("pup"));
+  if(v("bp"))p.push("TA"+v("bp"));
+  if(v("hr"))p.push("FC"+v("hr"));
+  if(v("vom"))p.push("Vomis x"+v("vom"));
+  p.push("Alertes:"+n);
+  if(v("from"))p.push("De:"+v("from"));
+  if(v("to"))p.push("Vers:"+v("to"));
+  if(v("tel"))p.push("Tel:"+v("tel"));
+  const m=ascii(p.join(" "));
+  $("msg").textContent=m;
+  const c=$("cnt");c.textContent=m.length+" / 160 characters"+(m.length>160?" · more than one SMS":" · fits in one SMS, no data needed");c.className="cnt"+(m.length>160?" bad":"");
+  const L=[["Age / sex",(v("age")||"–")+" / "+({H:"Homme",F:"Femme"}[v("sex")]||"–")],["Mecanisme",v("mech")||"–"],["Heure du traumatisme",v("time")||"–"],["Conscience",v("avpu")||"–"],["Pupilles",v("pup")||"–"],["TA / FC",(v("bp")||"–")+" / "+(v("hr")||"–")],["Vomissements",v("vom")||"–"],["Signes d'alerte",flagsOn().map(i=>FR[i]).join("; ")||"aucun coche"],["De",v("from")||"–"],["Vers",v("to")||"–"],["Contact",v("tel")||"–"]];
+  $("sheet").innerHTML="<dt><b>FICHE DE REFERENCE</b></dt><dd>&nbsp;</dd>"+L.map(x=>`<dt>${x[0]}</dt><dd>${ascii(x[1])||"–"}</dd>`).join("");
+  return m;
+}
+document.addEventListener("input",build);document.addEventListener("change",build);
+const now=()=>new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+let sent=false;
+$("send").onclick=()=>{const m=build();sent=true;
+  $("inbox").className="";$("inbox").innerHTML=`<div class="bub"><small>Received ${now()}${$("call").checked?" · pre-alert call received":""}</small>${m}</div>`;
+  $("rbtn").hidden=false;
+  $("replies").innerHTML=`<h2>Messages</h2><div class="bub me"><small>Sent ${now()}</small>${m}</div>`};
+$("rbtn").onclick=e=>{const r=e.target.dataset&&e.target.dataset.r;if(!r||!sent)return;
+  $("replies").insertAdjacentHTML("beforeend",`<div class="bub"><small>Reply ${now()}</small>${r}</div>`)};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(build());$("copy").textContent="Copied"}catch(e){$("copy").textContent="Select the text and copy"}setTimeout(()=>$("copy").textContent="Copy text",1800)};
+$("load").onclick=()=>{
+  const S={age:"34",sex:"H",mech:"Moto",time:"14:20",avpu:"Voix",pup:"inegales",bp:"150/90",hr:"58",vom:"3",tel:"Inf.A 0000",from:"Hop-zone",to:"CHU"};
+  ids.forEach(i=>$(i).value=S[i]||"");
+  document.querySelectorAll("#flags input").forEach(e=>e.checked=[0,1,2].includes(+e.dataset.i));
+  $("flags").dataset.t="1";build()};
+$("reset").onclick=()=>{ids.forEach(i=>$(i).value="");document.querySelectorAll("#flags input").forEach(e=>e.checked=false);$("call").checked=false;$("flags").dataset.t="";sent=false;
+  $("inbox").className="note";$("inbox").textContent="No message yet.";$("rbtn").hidden=true;$("replies").innerHTML="";build()};
+build();
+</script></body></html>
